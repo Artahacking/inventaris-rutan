@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Inventaris - Rutan Pangkalan Brandan</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-color: #1e293b; /* Dark Slate - Warna teks utama */
+            --accent-color: #4f46e5; /* Indigo - Warna aksen tombol/icon */
+            
+            /* BACKGROUND BARU: Tidak Putih, Tidak Norak. 
+               Gradasi Soft Blue ke Indigo Muda (Sangat kekinian & adem di mata) */
+            --bg-gradient: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+        }
+
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background: var(--bg-gradient); 
+            color: var(--primary-color);
+            overflow-x: hidden; 
+            min-height: 100vh;
+        }
+
+        /* --- 1. POWERFUL LOADING SCREEN --- */
+        #loader {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #eef2ff; /* Menyesuaikan background body */
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            transition: opacity 0.6s ease-out, visibility 0.6s;
+        }
+        
+        .spinner-custom {
+            width: 60px; height: 60px;
+            border: 4px solid rgba(79, 70, 229, 0.1);
+            border-left-color: var(--accent-color);
+            border-radius: 50%;
+            animation: spin 1s cubic-bezier(0.68, -0.55, 0.27, 1.55) infinite; /* Putaran lebih dinamis */
+            margin-bottom: 20px;
+            box-shadow: 0 0 15px rgba(79, 70, 229, 0.2);
+        }
+
+        .loader-hide {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* --- 2. NAVBAR (Glass Effect) --- */
+        .navbar {
+            padding: 20px 0;
+            /* Latar belakang transparan dengan blur */
+            background: rgba(255, 255, 255, 0.4); 
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .navbar-brand img { 
+            width: 45px; 
+            margin-right: 12px; 
+            border-radius: 50%; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .navbar-brand span { font-weight: 700; color: var(--primary-color); letter-spacing: -0.5px; }
+
+        /* --- 3. HERO SECTION --- */
+        .hero-section {
+            min-height: 85vh; /* Sedikit dikurangi agar pas di layar laptop */
+            display: flex;
+            align-items: center;
+            position: relative;
+            padding: 50px 0;
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            color: #1e1b4b; /* Sangat gelap, hampir hitam tapi biru */
+        }
+
+        /* Highlight teks agar lebih menarik */
+        .text-highlight {
+            color: var(--accent-color);
+            position: relative;
+            display: inline-block;
+        }
+        
+        .hero-desc {
+            font-size: 1.1rem;
+            color: #475569; /* Slate grey */
+            margin-bottom: 40px;
+            max-width: 90%;
+            line-height: 1.8;
+        }
+
+        .btn-cta {
+            background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+            color: white;
+            padding: 15px 45px;
+            border-radius: 50px;
+            font-weight: 600;
+            border: none;
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.3);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            letter-spacing: 0.5px;
+        }
+        .btn-cta:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(79, 70, 229, 0.4);
+            color: white;
+        }
+
+        .btn-secondary-custom {
+            background: white;
+            color: #475569;
+            padding: 15px 35px;
+            border-radius: 50px;
+            font-weight: 600;
+            text-decoration: none;
+            border: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            transition: all 0.3s ease;
+        }
+        .btn-secondary-custom:hover {
+            background: #f8fafc;
+            transform: translateY(-3px);
+            color: #1e293b;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.05);
+        }
+
+        /* --- IMAGE STYLING --- */
+        .hero-img-container {
+            position: relative;
+            /* Animasi floating halus */
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        .main-img {
+            width: 100%;
+            max-width: 480px;
+            border-radius: 24px;
+            /* Efek kaca & bayangan modern */
+            box-shadow: 20px 20px 60px rgba(67, 56, 202, 0.15); 
+            border: 8px solid rgba(255,255,255,0.6);
+            transform: perspective(1000px) rotateY(-5deg);
+            transition: transform 0.5s;
+        }
+        
+        .main-img:hover {
+            transform: perspective(1000px) rotateY(0deg);
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* --- FEATURES SECTION --- */
+        .feature-card {
+            background: rgba(255, 255, 255, 0.7); /* Semi transparan */
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 24px;
+            border: 1px solid rgba(255,255,255,0.5);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+        .feature-card:hover {
+            background: white;
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(79, 70, 229, 0.1);
+        }
+        .icon-box {
+            width: 60px; height: 60px;
+            border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            /* Gradient Icon Background */
+            background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+            color: var(--accent-color);
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            background: transparent;
+            padding: 30px 0;
+            border-top: 1px solid rgba(0,0,0,0.05);
+            margin-top: 50px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <div class="text-center">
+            <div class="spinner-custom mx-auto"></div>
+            <h5 class="fw-bold" style="letter-spacing: 1px; color: #1e1b4b;">MEMUAT SISTEM</h5>
+            <small style="color: #64748b;">Rutan Kelas IIB Pangkalan Brandan</small>
+        </div>
+    </div>
+
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <img src="{{ url_for('static', filename='rutan.jpg') }}" alt="Logo" onerror="this.src='https://via.placeholder.com/50'">
+                <div>
+                    <span class="d-block" style="line-height: 1; font-size: 1.1rem;">SIP ASET</span>
+                    <small class="fw-normal text-muted" style="font-size: 0.75rem;">Rutan Pangkalan Brandan</small>
+                </div>
+            </a>
+            <div class="ms-auto">
+                <a href="{{ url_for('login_page') }}" class="btn btn-dark rounded-pill px-4 py-2 fw-medium btn-sm shadow-sm">
+                    <i class="bi bi-person-circle me-2"></i>Login Petugas
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center flex-column-reverse flex-lg-row">
+                
+                <div class="col-lg-6 mt-5 mt-lg-0">
+                    <span class="badge bg-indigo bg-opacity-10 text-primary px-3 py-2 rounded-pill mb-3 fw-bold border border-primary border-opacity-10">
+                        <i class="bi bi-star-fill text-warning me-2"></i>Sistem Resmi v2.0
+                    </span>
+                    <h1 class="hero-title">
+                        Digitalisasi Aset<br>
+                        <span class="text-highlight">Modern & Aman.</span>
+                    </h1>
+                    <p class="hero-desc">
+                        Kelola Barang Milik Negara (BMN) di Rutan Kelas IIB Pangkalan Brandan dengan sistem terintegrasi. 
+                        Scan QR Code, pantau kondisi, dan pelaporan real-time dalam satu dashboard.
+                    </p>
+                    <div class="d-flex gap-3 flex-wrap">
+                        <a href="{{ url_for('login_page') }}" class="btn-cta">
+                            Mulai Sekarang <i class="bi bi-arrow-right-short fs-4 ms-1"></i>
+                        </a>
+                        <a href="#fitur" class="btn-secondary-custom">
+                            Lihat Fitur
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-lg-6 text-center hero-img-container">
+                    <img src="{{ url_for('static', filename='rutan.jpg') }}" class="main-img" alt="Ilustrasi Rutan">
+                    
+                    </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="fitur" class="py-5">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <div class="icon-box">
+                            <i class="bi bi-qr-code-scan"></i>
+                        </div>
+                        <h5 class="fw-bold mb-3 text-dark">QR Code Pintar</h5>
+                        <p class="text-muted small">
+                            Tempel & Scan. Setiap aset memiliki identitas digital unik untuk pengecekan lokasi instan tanpa ribet.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <div class="icon-box">
+                            <i class="bi bi-activity"></i>
+                        </div>
+                        <h5 class="fw-bold mb-3 text-dark">Monitoring Live</h5>
+                        <p class="text-muted small">
+                            Pantau jumlah aset Baik, Rusak, atau dalam Perbaikan melalui statistik dashboard yang interaktif.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <div class="icon-box">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+                        <h5 class="fw-bold mb-3 text-dark">Keamanan Data</h5>
+                        <p class="text-muted small">
+                            Akses terbatas hanya untuk admin yang berwenang, menjaga validitas data inventaris negara.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container text-center">
+            <p class="text-muted mb-0 small opacity-75">
+                &copy; 2026 <strong>Rutan Kelas IIB Pangkalan Brandan</strong>. Hak Cipta Dilindungi.<br>
+                Dibuat dengan <i class="bi bi-heart-fill text-danger" style="font-size: 0.7rem;"></i> untuk Kemudahan Administrasi.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loader').classList.add('loader-hide');
+            }, 700);
+        });
+    </script>
+
+</body>
+</html>

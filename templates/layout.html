@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventaris Rutan Pangkalan Brandan</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --sidebar-width: 280px;
+            --primary-gradient: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
+            --sidebar-bg: #0f172a;
+            --active-glow: 0 4px 20px rgba(59, 130, 246, 0.4);
+            --danger-glow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        }
+
+        body { 
+            background-color: #f8fafc; 
+            font-family: 'Poppins', sans-serif; 
+            overflow-x: hidden;
+        }
+
+        /* --- LOADING SCREEN --- */
+        #loader {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #ffffff;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            transition: opacity 0.5s ease-out, visibility 0.5s;
+        }
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #e2e8f0;
+            border-top: 5px solid #3b82f6;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        .loader-hide {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        /* --- SIDEBAR MODERN --- */
+        .sidebar { 
+            width: var(--sidebar-width);
+            min-height: 100vh; 
+            background: #111827;
+            color: white; 
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0; left: 0; bottom: 0;
+            z-index: 1000;
+            box-shadow: 4px 0 25px rgba(0,0,0,0.05);
+        }
+
+        .sidebar-brand {
+            padding: 30px 25px;
+            display: flex;
+            align-items: center;
+            background: linear-gradient(to bottom, #1e293b, transparent);
+            margin-bottom: 10px;
+        }
+
+        .brand-icon {
+            width: 45px; height: 45px;
+            background: var(--primary-gradient);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 1.4rem;
+            color: white;
+            box-shadow: 0 0 15px rgba(79, 70, 229, 0.5);
+        }
+
+        /* --- NAVIGATION LINKS --- */
+        .nav-link { 
+            color: #94a3b8; 
+            padding: 14px 25px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            border-radius: 12px;
+            margin: 5px 15px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+        }
+        
+        .nav-link i {
+            font-size: 1.2rem;
+            margin-right: 15px;
+            transition: transform 0.3s;
+            color: #64748b;
+        }
+
+        .nav-link:hover { 
+            background-color: rgba(255,255,255,0.05); 
+            color: #e2e8f0; 
+            transform: translateX(5px);
+        }
+        
+        .nav-link.active { 
+            background: var(--primary-gradient);
+            color: white; 
+            box-shadow: var(--active-glow);
+            font-weight: 600;
+        }
+        .nav-link.active i { color: white; }
+
+        .category-header {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #475569;
+            padding: 25px 30px 10px;
+            font-weight: 700;
+        }
+
+        /* --- USER PROFILE & LOGOUT --- */
+        .user-profile {
+            margin-top: auto;
+            padding: 25px 20px;
+            background: rgba(15, 23, 42, 0.8);
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .avatar {
+            width: 42px; height: 42px;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            margin-right: 12px;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(245, 158, 11, 0.2);
+        }
+
+        .btn-logout {
+            width: 100%;
+            margin-top: 15px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-logout:hover {
+            background: #ef4444;
+            color: white;
+            box-shadow: var(--danger-glow);
+            transform: translateY(-2px);
+        }
+
+        /* --- CONTENT AREA --- */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            width: calc(100% - var(--sidebar-width));
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .fade-in-content {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #1e293b; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <div class="spinner mb-3"></div>
+        <h6 class="text-muted fw-bold small" style="letter-spacing: 1px;">MEMUAT SISTEM...</h6>
+    </div>
+
+    {% if session.get('logged_in') %}
+    <nav class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <i class="bi bi-shield-lock"></i>
+            </div>
+            <div>
+                <h6 class="fw-bold mb-0 text-white" style="letter-spacing: 0.5px;">RUTAN BRANDAN</h6>
+                <small style="color: #94a3b8; font-size: 0.75rem;">Inventory System v2.0</small>
+            </div>
+        </div>
+        
+        <div style="overflow-y: auto; flex-grow: 1;">
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}" onclick="showLoader()">
+                        <i class="bi bi-grid-fill"></i> Dashboard
+                    </a>
+                </li>
+                
+                <div class="category-header">DAFTAR RUANGAN</div>
+                
+                {% for ruang in daftar_ruangan %}
+                <li class="nav-item">
+                    <a href="{{ url_for('view_ruangan', nama_ruangan=ruang) }}" 
+                       class="nav-link {% if active_room == ruang %}active{% endif %}"
+                       onclick="showLoader()">
+                        
+                        {% if 'Pengelolaan' in ruang %} <i class="bi bi-briefcase-fill" style="color: #38bdf8;"></i>
+                        {% elif 'Bendahara' in ruang %} <i class="bi bi-cash-stack" style="color: #4ade80;"></i>
+                        {% elif 'KPR' in ruang %} <i class="bi bi-people-fill" style="color: #f472b6;"></i>
+                        {% elif 'Peltah' in ruang %} <i class="bi bi-clipboard-data-fill" style="color: #fbbf24;"></i>
+                        {% elif 'BMN' in ruang %} <i class="bi bi-box-seam-fill" style="color: #a78bfa;"></i>
+                        {% else %} <i class="bi bi-door-open-fill"></i>
+                        {% endif %}
+                        
+                        {{ ruang }}
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="user-profile">
+            <div class="d-flex align-items-center mb-2">
+                <div class="avatar">
+                    {{ session['nama'][0] | upper }}
+                </div>
+                <div style="line-height: 1.2;">
+                    <span class="d-block text-white small fw-bold">{{ session['nama'] }}</span>
+                    <span class="d-block text-muted" style="font-size: 0.7rem;">Administrator</span>
+                </div>
+            </div>
+            
+            <a href="{{ url_for('logout') }}" class="btn-logout" onclick="showLoader()">
+                <i class="bi bi-box-arrow-right"></i> LOGOUT
+            </a>
+        </div>
+    </nav>
+    {% endif %}
+
+    <main class="main-content">
+        <div class="p-4 fade-in-content">
+            {% block content %}{% endblock %}
+        </div>
+        
+        <footer class="text-center text-muted py-4 small mt-auto">
+            &copy; 2026 <strong>Rutan Kelas IIB Pangkalan Brandan</strong>. <br>Crafted with  by Humas Rutan.
+        </footer>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Hide loader on load
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loader').classList.add('loader-hide');
+            }, 600);
+        });
+
+        // Show loader on navigation
+        function showLoader() {
+            document.getElementById('loader').classList.remove('loader-hide');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,240 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<style>
+    /* Custom CSS untuk Dashboard yang lebih modern */
+    .stat-card {
+        transition: all 0.3s ease;
+        border: none;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+    }
+    .icon-box {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        font-size: 1.5rem;
+    }
+    
+    /* Table Styling */
+    .table-custom thead th {
+        background-color: #f8f9fa;
+        color: #6c757d;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.5px;
+        border-bottom: 2px solid #e9ecef;
+        padding-top: 16px;
+        padding-bottom: 16px;
+    }
+    .table-custom tbody td {
+        padding-top: 16px;
+        padding-bottom: 16px;
+        vertical-align: middle;
+        font-size: 0.95rem;
+        color: #495057;
+    }
+    .asset-img {
+        transition: transform 0.2s;
+        border: 2px solid #fff;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .asset-img:hover {
+        transform: scale(1.5);
+        z-index: 10;
+        position: relative;
+    }
+
+    /* Soft Badges */
+    .badge-soft-success { background-color: #d1e7dd; color: #0f5132; }
+    .badge-soft-danger { background-color: #f8d7da; color: #842029; }
+    .badge-soft-warning { background-color: #fff3cd; color: #664d03; }
+    .badge-soft-secondary { background-color: #e2e3e5; color: #41464b; border: 1px solid #d3d6d8; }
+</style>
+
+{% set total_aset = assets|length %}
+{% set baik = assets|selectattr('kondisi', 'equalto', 'Baik')|list|length %}
+{% set rusak = assets|selectattr('kondisi', 'equalto', 'Rusak')|list|length %}
+{% set perbaikan = assets|selectattr('kondisi', 'equalto', 'Perbaikan')|list|length %}
+
+<div class="d-flex justify-content-between align-items-center mb-4 pt-2">
+    <div>
+        <h2 class="fw-bold text-dark mb-1">{{ title }}</h2> 
+        <p class="text-muted mb-0">
+            {% if title == "Semua Aset" %}
+                Overview seluruh inventaris aset Rutan.
+            {% else %}
+                Manajemen aset khusus ruangan <strong>{{ title }}</strong>.
+            {% endif %}
+        </p>
+    </div>
+    
+    <div class="d-flex gap-2">
+        {% if title != "Semua Aset" %}
+        <a href="{{ url_for('generate_qr', ruangan=title) }}" target="_blank" class="btn btn-white border shadow-sm text-dark fw-medium">
+            <i class="bi bi-qr-code me-2"></i>Cetak QR
+        </a>
+        {% endif %}
+        <a href="{{ url_for('tambah') }}" class="btn btn-primary shadow-sm fw-bold px-4">
+            <i class="bi bi-plus-lg me-2"></i>Tambah Aset
+        </a>
+    </div>
+</div>
+
+{% if total_aset > 0 %}
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card shadow-sm h-100">
+            <div class="card-body d-flex align-items-center">
+                <div class="icon-box bg-primary bg-opacity-10 text-primary me-3">
+                    <i class="bi bi-box-seam"></i>
+                </div>
+                <div>
+                    <h6 class="text-muted mb-0 small text-uppercase fw-bold">Total Aset</h6>
+                    <h3 class="fw-bold mb-0 text-dark">{{ total_aset }} <span class="fs-6 text-muted fw-normal">Unit</span></h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card shadow-sm h-100">
+            <div class="card-body d-flex align-items-center">
+                <div class="icon-box bg-success bg-opacity-10 text-success me-3">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <div>
+                    <h6 class="text-muted mb-0 small text-uppercase fw-bold">Kondisi Baik</h6>
+                    <h3 class="fw-bold mb-0 text-dark">{{ baik }} <span class="fs-6 text-muted fw-normal">Unit</span></h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card shadow-sm h-100">
+            <div class="card-body d-flex align-items-center">
+                <div class="icon-box bg-warning bg-opacity-10 text-warning me-3">
+                    <i class="bi bi-tools"></i>
+                </div>
+                <div>
+                    <h6 class="text-muted mb-0 small text-uppercase fw-bold">Perbaikan</h6>
+                    <h3 class="fw-bold mb-0 text-dark">{{ perbaikan }} <span class="fs-6 text-muted fw-normal">Unit</span></h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card shadow-sm h-100">
+            <div class="card-body d-flex align-items-center">
+                <div class="icon-box bg-danger bg-opacity-10 text-danger me-3">
+                    <i class="bi bi-x-circle"></i>
+                </div>
+                <div>
+                    <h6 class="text-muted mb-0 small text-uppercase fw-bold">Rusak Berat</h6>
+                    <h3 class="fw-bold mb-0 text-dark">{{ rusak }} <span class="fs-6 text-muted fw-normal">Unit</span></h3>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="card shadow-sm border-0 rounded-4">
+    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+        <h6 class="m-0 fw-bold text-primary"><i class="bi bi-table me-2"></i>Data Inventaris</h6>
+        <div class="input-group input-group-sm" style="width: 250px;">
+            <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+            <input type="text" class="form-control bg-light border-start-0" placeholder="Cari aset...">
+        </div>
+    </div>
+    
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-custom table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Kode & Nama</th>
+                        <th class="text-center">Jumlah</th>
+                        <th>Lokasi Ruangan</th>
+                        <th class="text-center">Kondisi</th>
+                        <th class="text-center">Preview</th>
+                        <th class="text-center pe-4">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in assets %}
+                    <tr>
+                        <td class="ps-4">
+                            <div class="d-flex flex-column">
+                                <span class="fw-bold text-dark">{{ item.nama_barang }}</span>
+                                <span class="small text-muted font-monospace">{{ item.kode_barang }}</span>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <span class="fw-bold text-dark">{{ item.jumlah }}</span>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-geo-alt text-muted me-2"></i>
+                                <span class="badge badge-soft-secondary rounded-pill fw-normal px-3 py-2">{{ item.ruangan }}</span>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            {% if item.kondisi == 'Baik' %}
+                                <span class="badge badge-soft-success rounded-pill px-3 py-2"><i class="bi bi-check-lg me-1"></i> Baik</span>
+                            {% elif item.kondisi == 'Rusak' %}
+                                <span class="badge badge-soft-danger rounded-pill px-3 py-2"><i class="bi bi-x-circle me-1"></i> Rusak</span>
+                            {% else %}
+                                <span class="badge badge-soft-warning rounded-pill px-3 py-2"><i class="bi bi-wrench me-1"></i> Perbaikan</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <img src="{{ url_for('static', filename='uploads/' + item.foto) }}" 
+                                 width="45" height="45" 
+                                 class="asset-img rounded-circle bg-light" 
+                                 alt="Foto Aset">
+                        </td>
+                        <td class="text-center pe-4">
+                            <div class="btn-group">
+                                <a href="{{ url_for('edit', id=item.id) }}" class="btn btn-sm btn-light text-primary" data-bs-toggle="tooltip" title="Edit Data">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                <a href="{{ url_for('hapus', id=item.id) }}" class="btn btn-sm btn-light text-danger" onclick="return confirm('Apakah Anda yakin ingin menghapus aset ini? Data tidak bisa dikembalikan.')" data-bs-toggle="tooltip" title="Hapus Data">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5">
+                            <div class="py-4">
+                                <div class="mb-3 text-muted opacity-25">
+                                    <i class="bi bi-box-seam display-1"></i>
+                                </div>
+                                <h5 class="text-dark fw-bold">Belum ada data aset</h5>
+                                <p class="text-muted mb-4">Ruangan ini masih kosong. Silakan tambahkan aset baru.</p>
+                                <a href="{{ url_for('tambah') }}" class="btn btn-primary px-4 rounded-pill shadow-sm">
+                                    <i class="bi bi-plus-circle me-2"></i>Tambah Aset Sekarang
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card-footer bg-white py-3 border-top">
+        <small class="text-muted">Menampilkan <strong>{{ assets|length }}</strong> data aset.</small>
+    </div>
+</div>
+
+{% endblock %}

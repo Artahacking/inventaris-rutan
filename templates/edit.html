@@ -1,0 +1,55 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-header bg-warning">
+        <h5 class="mb-0">Edit Aset</h5>
+    </div>
+    <div class="card-body">
+        <form action="{{ url_for('update') }}" method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="id" value="{{ asset.id }}">
+            
+            <div class="mb-3">
+                <label>Kode Barang</label>
+                <input type="text" name="kode" class="form-control" value="{{ asset.kode_barang }}" required>
+            </div>
+
+            <div class="mb-3">
+                <label>Nama Barang</label>
+                <input type="text" name="nama" class="form-control" value="{{ asset.nama_barang }}" required>
+            </div>
+
+            <div class="mb-3">
+                <label>Jumlah</label>
+                <input type="number" name="jumlah" class="form-control" value="{{ asset.jumlah }}" required>
+            </div>
+
+            <div class="mb-3">
+                <label>Ruangan</label>
+                <select name="ruangan" class="form-select" required>
+                    {% for r in ruangan_list %}
+                    <option value="{{ r }}" {% if asset.ruangan == r %}selected{% endif %}>{{ r }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label>Kondisi</label>
+                <select name="kondisi" class="form-select">
+                    <option value="Baik" {% if asset.kondisi == 'Baik' %}selected{% endif %}>Baik</option>
+                    <option value="Rusak" {% if asset.kondisi == 'Rusak' %}selected{% endif %}>Rusak</option>
+                    <option value="Perbaikan" {% if asset.kondisi == 'Perbaikan' %}selected{% endif %}>Perbaikan</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label>Ganti Foto (Kosongkan jika tidak ingin ganti)</label>
+                <input type="file" name="foto" class="form-control">
+                <small>Foto saat ini: {{ asset.foto }}</small>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Update Data</button>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Batal</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
